@@ -4,6 +4,8 @@ A tide chart for Playdate. The crank scrolls through time, the centre line is th
 moment you are looking at, and a callout appears on each high tide, low tide,
 sunrise, sunset, first light, last light and moon phase. A small moon marks each night.
 
+<img src="docs/screenshot.png" width="400" alt="Tidal showing a high tide of 4.60 m at Vancouver, with the tide curve, night shading and the callout panel">
+
 | Control | Action |
 | --- | --- |
 | Crank | Scroll through time (one slow turn is 6 hours; spin faster to go further) |
