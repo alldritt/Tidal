@@ -1,0 +1,7 @@
+name=Tidal
+author=Late Night Software
+description=Tides, sunrise and sunset at the turn of a crank.
+bundleID=com.latenightsw.tidal
+version=0.1
+buildNumber=1
+imagePath=images/launcher

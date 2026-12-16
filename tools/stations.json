@@ -1,0 +1,20 @@
+[
+ {"name":"Vancouver","region":"BC","code":"07735","source":"CHS","lat":49.2863,"lon":-123.0997,"tz":"America/Vancouver"},
+ {"name":"Point Atkinson","region":"BC","code":"07795","source":"CHS","lat":49.3375,"lon":-123.2536,"tz":"America/Vancouver"},
+ {"name":"Nanaimo","region":"BC","code":"07917","source":"CHS","lat":49.1628,"lon":-123.9235,"tz":"America/Vancouver"},
+ {"name":"Victoria","region":"BC","code":"07120","source":"CHS","lat":48.4244,"lon":-123.3708,"tz":"America/Vancouver"},
+ {"name":"Campbell River","region":"BC","code":"08074","source":"CHS","lat":50.042,"lon":-125.247,"tz":"America/Vancouver"},
+ {"name":"Tofino","region":"BC","code":"08615","source":"CHS","lat":49.154,"lon":-125.913,"tz":"America/Vancouver"},
+ {"name":"Prince Rupert","region":"BC","code":"09354","source":"CHS","lat":54.317,"lon":-130.324,"tz":"America/Vancouver"},
+ {"name":"Halifax","region":"NS","code":"00490","source":"CHS","lat":44.6591,"lon":-63.5834,"tz":"America/Halifax"},
+ {"name":"Saint John","region":"NB","code":"00065","source":"CHS","lat":45.2546,"lon":-66.06,"tz":"America/Moncton"},
+ {"name":"Charlottetown","region":"PE","code":"01700","source":"CHS","lat":46.2301,"lon":-63.1222,"tz":"America/Halifax"},
+ {"name":"St. John's","region":"NL","code":"00905","source":"CHS","lat":47.567,"lon":-52.7023,"tz":"America/St_Johns"},
+ {"name":"Seattle","region":"WA","code":"9447130","source":"NOAA","lat":47.6026,"lon":-122.3393,"tz":"America/Los_Angeles"},
+ {"name":"San Francisco","region":"CA","code":"9414290","source":"NOAA","lat":37.8063,"lon":-122.4659,"tz":"America/Los_Angeles"},
+ {"name":"San Diego","region":"CA","code":"9410170","source":"NOAA","lat":32.7157,"lon":-117.1767,"tz":"America/Los_Angeles"},
+ {"name":"Honolulu","region":"HI","code":"1612340","source":"NOAA","lat":21.3033,"lon":-157.8645,"tz":"Pacific/Honolulu"},
+ {"name":"Boston","region":"MA","code":"8443970","source":"NOAA","lat":42.3539,"lon":-71.0503,"tz":"America/New_York"},
+ {"name":"New York","region":"NY","code":"8518750","source":"NOAA","lat":40.7006,"lon":-74.0142,"tz":"America/New_York"},
+ {"name":"Key West","region":"FL","code":"8724580","source":"NOAA","lat":24.5508,"lon":-81.8081,"tz":"America/New_York"}
+]
