@@ -35,6 +35,14 @@ if daylight saving rules change.
 
 Predictions are astronomical tides only. They leave out weather effects. Not for navigation.
 
+## License
+
+The code is available under the [MIT License](LICENSE). That license does not cover:
+
+- the Canadian station data in `source/stations.lua`, which is under the terms below and
+  may not be used commercially
+- the fonts in `source/fonts`, which are under CC BY 4.0
+
 ## Canadian tide data
 
 The Canadian stations are derived from Canadian Hydrographic Service data under its
