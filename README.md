@@ -1,6 +1,6 @@
 # Tidal
 
-A tide chart for Playdate. The crank scrolls through time, the centre line is the
+A tide chart for [PlayDate](https://play.date) gaming system. The crank scrolls through time, the centre line is the
 moment you are looking at, and a callout appears on each high tide, low tide,
 sunrise, sunset, first light, last light and moon phase. A small moon marks each night.
 
@@ -63,5 +63,5 @@ commercial use. It requires this notice:
 
 ## Credits
 
-The Roobert fonts in `source/fonts` come from the Playdate SDK by Panic, licensed under
+The Roobert fonts in `source/fonts` come from the PlayDate SDK by Panic, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
