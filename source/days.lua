@@ -12,7 +12,12 @@ end
 local function get(d)
 	local day = cache[d]
 	if day then return day end
-	if count >= 24 then cache, count = {}, 0 end
+	if count >= 24 then
+		-- keep the neighbourhood so scrolling never has to rebuild it all at once
+		for k in pairs(cache) do
+			if math.abs(k - d) > 6 then cache[k], count = nil, count - 1 end
+		end
+	end
 	local model = Tide.dayModel(station, d)
 	local samples = Tide.samples(model)
 	local sun, alwaysDay = Sun.events(d, station.lat, station.lon)
@@ -46,6 +51,20 @@ local function events(d)
 	return day.events
 end
 Days.events = events
+
+-- Prepare at most one missing day near t, so that scrolling finds it ready.
+-- dir is the direction of travel.
+function Days.prepare(t, dir)
+	local d = t // DAY
+	for k = 0, 3 do
+		for _, n in ipairs({ d + k * dir, d - k * dir }) do
+			if not cache[n] then
+				get(n)
+				return
+			end
+		end
+	end
+end
 
 -- The first event strictly after (dir=1) or before (dir=-1) t, optionally of one kind.
 function Days.step(t, dir, kind)

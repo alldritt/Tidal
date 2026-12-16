@@ -25,6 +25,7 @@ local idleFrames, heldFrames = 0, 0
 local overlay = nil               -- Picker or About while it covers the chart
 local selected, dirty = nil, true
 local lastMinute
+local lastCursor, direction = 0, 1  -- which way the chart last moved
 
 App = { now = function() return (playdate.getSecondsSinceEpoch()) end }
 
@@ -45,6 +46,10 @@ end
 
 local function glideTo(t, frames)
 	live = false
+	-- skip the middle of a long trip: every day passed has to be calculated
+	if math.abs(t - cursor) > 2 * DAY then
+		cursor = t + (t < cursor and 1 or -1) * (DAY + DAY // 2)
+	end
 	glide = { from = cursor, to = t, frame = 0, frames = frames }
 end
 
@@ -144,7 +149,11 @@ function playdate.update()
 		handleCrank()
 	end
 	advance()
-	if dirty then draw() end
+	if cursor ~= lastCursor then
+		direction = cursor < lastCursor and -1 or 1
+		lastCursor = cursor
+	end
+	if dirty then draw() else Days.prepare(cursor, direction) end
 end
 
 -- The 24-hour preference can change while the app is paused.

@@ -90,6 +90,27 @@ local function drawText(font, s, x, y, align, white)
 	gfx.setImageDrawMode(gfx.kDrawModeCopy)
 end
 
+-- Text that repeats from frame to frame is rendered once and kept as an image,
+-- which draws many times faster. Returns the label's left edge and width.
+local labels, labelCount = {}, 0
+local function drawLabel(font, s, x, y, align, white)
+	local key = (white and "w" or "b") .. (font == small and "s" or font == bold and "b" or font == title and "t" or "m") .. s
+	local label = labels[key]
+	if not label then
+		if labelCount >= 150 then labels, labelCount = {}, 0 end
+		local w = font:getTextWidth(s)
+		local image = gfx.image.new(math.max(w, 1), font:getHeight())
+		gfx.pushContext(image)
+		drawText(font, s, 0, 0, L, white)
+		gfx.popContext()
+		label = { image = image, w = w }
+		labels[key], labelCount = label, labelCount + 1
+	end
+	if align == C then x = x - label.w // 2 elseif align == R then x = x - label.w end
+	label.image:draw(x, y)
+	return x, label.w
+end
+
 -- White sky, lightly dithered at twilight and more heavily at night.
 local function drawSky(cursor, d0, d1)
 	local function band(a, b, transparency)
@@ -152,7 +173,7 @@ local function drawAxis(left, right, cursor)
 		if hour % 3 == 0 then
 			gfx.drawLine(x, BOTTOM - 4, x, BOTTOM - 1)
 			local s = hour == 0 and Format.weekday(t):upper() or Format.hour(t)
-			drawText(small, s, x, BOTTOM - 18, C, true)
+			drawLabel(small, s, x, BOTTOM - 18, C, true)
 		else
 			gfx.drawLine(x, BOTTOM - 2, x, BOTTOM - 1)
 		end
@@ -206,11 +227,11 @@ local function drawEvents(cursor, left, right, selected)
 						if e.kind == "high" then
 							gfx.setColor(WHITE)
 							gfx.fillRoundRect(x - w // 2 - 3, y - 22, w + 6, 14, 3)
-							drawText(small, s, x, y - 21, C)
+							drawLabel(small, s, x, y - 21, C)
 						else
 							gfx.setColor(BLACK)
 							gfx.fillRect(x - w // 2 - 3, y + 7, w + 6, 13)
-							drawText(small, s, x, y + 8, C, true)
+							drawLabel(small, s, x, y + 8, C, true)
 						end
 					end
 				elseif e.kind == "sunrise" or e.kind == "sunset" then
@@ -232,7 +253,7 @@ local function drawEvents(cursor, left, right, selected)
 						end
 						gfx.setColor(WHITE)
 						gfx.fillRoundRect(lx - 3, TOP + 4, w + 6, 14, 3)
-						drawText(small, phase[2], lx, TOP + 5, L)
+						drawLabel(small, phase[2], lx, TOP + 5, L)
 					end
 					drawMoon(x, TOP + 11, 7, phase[1])
 				end
@@ -249,7 +270,7 @@ local function drawNow(now, cursor)
 	gfx.fillRoundRect(x - 20, TOP + 1, 40, 20, 5)
 	gfx.setColor(BLACK)
 	gfx.fillRoundRect(x - 17, TOP + 4, 34, 14, 3)
-	drawText(small, "NOW", x, TOP + 5, C, true)
+	drawLabel(small, "NOW", x, TOP + 5, C, true)
 	gfx.drawLine(x, TOP + 18, x, y)
 	drawRing(x, y)
 end
@@ -306,8 +327,8 @@ local function drawCallout(cursor, selected, height, slope)
 		gfx.fillTriangle(CX - 11, BOTTOM + 5, CX + 11, BOTTOM + 5, CX, BOTTOM - 7)
 	end
 	icon(kind, 30, BOTTOM + 30)
-	drawText(title, name, 56, BOTTOM + 6, L)
-	if line then drawText(text, line, 56, BOTTOM + 36, L) end
+	drawLabel(title, name, 56, BOTTOM + 6, L)
+	if line then drawLabel(text, line, 56, BOTTOM + 36, L) end
 	drawText(title, right, 384, BOTTOM + 6, R)
 	if note then drawText(text, note, 384, BOTTOM + 36, R) end
 end
@@ -329,10 +350,10 @@ function Chart.draw(cursor, now, selected)
 	gfx.setColor(BLACK)
 	gfx.drawLine(0, TOP - 1, 400, TOP - 1)
 	drawText(big, Format.time(cursor), CX, 5, C)
-	drawText(bold, Format.date(cursor), 6, 3, L)
+	drawLabel(bold, Format.date(cursor), 6, 3, L)
 	drawText(text, Format.relative(cursor, now), 6, 21, L)
-	drawText(bold, Chart.station.name, 394, 3, R)
-	drawText(text, Chart.station.region, 394, 21, R)
+	drawLabel(bold, Chart.station.name, 394, 3, R)
+	drawLabel(text, Chart.station.region, 394, 21, R)
 
 	drawCallout(cursor, selected, height, slope)
 end

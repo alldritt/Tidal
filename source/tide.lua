@@ -151,17 +151,38 @@ function Tide.eval(m, hours)
 	return z, dz, ddz
 end
 
--- Samples at STEP intervals; index 0 is 00:00 UTC, index STEPS is the next midnight.
+-- Quarter-hour weights for cubic interpolation between hourly heights.
+local WEIGHTS = {}
+for q = 1, 3 do
+	local x = q / 4
+	WEIGHTS[q] = { -x * (x - 1) * (x - 2) / 6, (x + 1) * (x - 1) * (x - 2) / 2,
+		-(x + 1) * x * (x - 2) / 2, (x + 1) * x * (x - 1) / 6 }
+end
+
+-- Samples at STEP intervals; index 0 is 00:00 UTC, index STEPS is the next
+-- midnight, with one extra sample at each end. Only hourly heights are summed
+-- from the harmonics, which is slow on the device. Interpolating between them
+-- is accurate to a few millimetres.
 function Tide.samples(m)
-	local out, N = {}, Tide.STEPS
-	for j = 0, N do out[j] = m.z0 end
+	local raw = {}
+	for j = -2, 26 do raw[j] = m.z0 end
 	for i = 1, m.n do
-		local w = m.W[i] * (Tide.STEP / 3600)
+		local w = m.W[i]
 		local cw, sw = cos(w), sin(w)
-		local a, b = m.A[i], m.B[i]
-		for j = 0, N do
-			out[j] = out[j] + a
+		local c, s = cos(2 * w), -sin(2 * w)
+		local a, b = m.A[i] * c + m.B[i] * s, m.B[i] * c - m.A[i] * s
+		for j = -2, 26 do
+			raw[j] = raw[j] + a
 			a, b = a * cw + b * sw, b * cw - a * sw
+		end
+	end
+	local out = {}
+	for hour = -1, 24 do
+		local p0, p1, p2, p3 = raw[hour - 1], raw[hour], raw[hour + 1], raw[hour + 2]
+		out[hour * 4] = p1
+		for q = 1, 3 do
+			local k = WEIGHTS[q]
+			out[hour * 4 + q] = p0 * k[1] + p1 * k[2] + p2 * k[3] + p3 * k[4]
 		end
 	end
 	return out
@@ -170,25 +191,23 @@ end
 -- High and low waters within the day: { {t=, h=, kind="high"|"low"}, ... }
 function Tide.extremes(m, d, samples)
 	local out, dt = {}, Tide.STEP / 3600
-	local _, before = Tide.eval(m, 0)
-	for j = 1, Tide.STEPS do
-		-- the sign of the slope is only worth computing near a turning point
-		local prev, here = samples[j - 1], samples[j]
-		local nxt = samples[j + 1]
-		local turning = j == Tide.STEPS or (here - prev) * (nxt - here) <= 0
-			or (j > 1 and (prev - samples[j - 2]) * (here - prev) <= 0) or j == 1
-		if turning then
-			if j > 1 then _, before = Tide.eval(m, (j - 1) * dt) end
-			local _, after = Tide.eval(m, j * dt)
-			if (before > 0) ~= (after > 0) then
-				local lo, hi = (j - 1) * dt, j * dt
-				local x = lo + (hi - lo) * before / (before - after)
-				for _ = 1, 2 do
-					local _, dz, ddz = Tide.eval(m, x)
-					if ddz ~= 0 then x = math.max(lo, math.min(hi, x - dz / ddz)) end
-				end
-				local secs = math.min(floor(x * 3600 + 0.5), Tide.DAY - 1)
-				out[#out + 1] = { t = d * Tide.DAY + secs, h = (Tide.eval(m, x)), kind = before > 0 and "high" or "low" }
+	for j = 0, Tide.STEPS do
+		local rise, nextRise = samples[j] - samples[j - 1], samples[j + 1] - samples[j]
+		local high = rise > 0 and nextRise <= 0
+		if high or (rise < 0 and nextRise >= 0) then
+			-- start from the parabola through the three samples, then polish
+			-- against the harmonics themselves
+			local x = (j - (rise + nextRise) / (2 * (nextRise - rise))) * dt
+			local z, dz, ddz, move
+			for _ = 1, 4 do
+				z, dz, ddz = Tide.eval(m, x)
+				move = ddz ~= 0 and math.max(-dt, math.min(dt, -dz / ddz)) or 0
+				x = x + move
+				if math.abs(move) < 0.03 then break end
+			end
+			local secs = floor(x * 3600 + 0.5)
+			if secs >= 0 and secs < Tide.DAY then
+				out[#out + 1] = { t = d * Tide.DAY + secs, h = z + dz * move / 2, kind = high and "high" or "low" }
 			end
 		end
 	end
