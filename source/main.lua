@@ -9,6 +9,7 @@ import "days"
 import "format"
 import "chart"
 import "picker"
+import "about"
 
 local SNAP <const> = 600          -- seconds either side of an event that count as "on" it
 local SECONDS_PER_DEGREE <const> = 60
@@ -21,7 +22,8 @@ local live = true                 -- cursor follows the clock
 local remainder = 0               -- crank movement too small to have moved the cursor yet
 local glide = nil                 -- { from, to, frame, frames }
 local idleFrames, heldFrames = 0, 0
-local selected, picking, dirty = nil, false, true
+local overlay = nil               -- Picker or About while it covers the chart
+local selected, dirty = nil, true
 local lastMinute
 
 App = { now = function() return (playdate.getSecondsSinceEpoch()) end }
@@ -56,7 +58,7 @@ local function handleButtons()
 		goToNow()
 		return
 	elseif playdate.buttonJustPressed(playdate.kButtonB) then
-		picking = true
+		overlay = Picker
 		playdate.getCrankTicks(10)  -- discard movement made on the chart
 		Picker.open(stationIndex)
 		return
@@ -126,10 +128,10 @@ local function draw()
 end
 
 function playdate.update()
-	if picking then
-		local result = Picker.update()
+	if overlay then
+		local result = overlay.update()
 		if not result then return end
-		picking = false
+		overlay = nil
 		if result == "choose" then
 			setStation(Picker.index)
 			save()
@@ -138,7 +140,7 @@ function playdate.update()
 		dirty = true
 	else
 		handleButtons()
-		if picking then return end
+		if overlay then return end
 		handleCrank()
 	end
 	advance()
@@ -148,7 +150,7 @@ end
 -- The 24-hour preference can change while the app is paused.
 function playdate.gameWillResume()
 	Format.clock24 = playdate.shouldDisplay24HourTime()
-	dirty = not picking
+	dirty = overlay == nil
 end
 
 local menu = playdate.getSystemMenu()
@@ -159,6 +161,10 @@ end)
 menu:addCheckmarkMenuItem("Clicks", saved.sounds ~= false, function(v)
 	saved.sounds = v
 	save()
+end)
+menu:addMenuItem("About", function()
+	overlay, glide = About, nil
+	About.open()
 end)
 
 Format.feet = saved.feet == true

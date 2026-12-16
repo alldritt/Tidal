@@ -11,7 +11,7 @@ sunrise, sunset, first light, last light and moon phase. A small moon marks each
 | Up / Down | Back / forward one day |
 | A | Return to now |
 | B | Choose a station |
-| System menu | Metres or feet, click sounds |
+| System menu | Metres or feet, click sounds, About |
 
 ## Build
 
